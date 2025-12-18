@@ -5,11 +5,11 @@ import lombok.Builder;
 import lombok.Data;
 
 
-@Data //Tiene metodos que lo hace una clase de datos
-@Builder
+//Tiene metodos que lo hace una clase de datos
+
 public class UsuarioEntity {
 
-    @Id
+   
     private Integer userId;
     private String nombre;
     private String apellido;

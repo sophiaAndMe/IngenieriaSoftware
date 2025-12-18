@@ -4,6 +4,11 @@
 package ingsoftware;
 
 import ingsoftware.controllers.services.makeReservationService;
+import ingsoftware.data.config.DataSourceProvider;
+import ingsoftware.data.config.DatabaseClient;
+import ingsoftware.data.config.EnvDataSourceProvider;
+import ingsoftware.data.repositories.JdbcReservaRepository;
+import ingsoftware.data.repositories.ReservaRepository;
 import ingsoftware.logic.usercases.administrador.makeReservationUserCase;
 
 public class App {
@@ -13,14 +18,34 @@ public class App {
     }
     public static void main(String[] args) {
     
-        makeReservationService service = new makeReservationService (
-            new makeReservationUserCase()
-            );
+        DataSourceProvider dsProvider = new EnvDataSourceProvider();
+        var ds = dsProvider.get();
+
+        ReservaRepository repo = new JdbcReservaRepository(ds);
+        makeReservationUserCase userCase = new makeReservationUserCase(repo);
+
+        makeReservationService service = new makeReservationService(userCase);
             String reservaId = service.makeReservation(
                 "juanperez", new java.util.Date(), 4);
 
             System.out.println("Reserva creada con ID: " + reservaId);
 
             System.out.println(getGreeting());
+
+
+            DatabaseClient dbClient = new DatabaseClient(ds);
+            if (dbClient.testConnection()) {
+                System.out.println("Conexión a la base de datos exitosa.");
+            } else {
+                System.out.println("Error al conectar a la base de datos.");
+             }
+
+             /*
+             cd "c:\Users\laver\OneDrive\Escritorio\UNIVERSIDAD\7mo semestre\Ingenieria Softaware - 7 mo\ProjectsVS\IngSoftware\IngSoftware"
+.\gradlew.bat run
+# luego verificar en Postgres
+docker exec -it postgres_db psql -U postgres -d restaurante_data -c "SELECT * FROM reservas ORDER BY reserva_id DESC LIMIT 10;"
+             
+             */
     }
 }

@@ -36,6 +36,8 @@ dependencies {
     annotationProcessor("org.projectlombok:lombok:1.18.42")
     testCompileOnly("org.projectlombok:lombok:1.18.42")
     testAnnotationProcessor("org.projectlombok:lombok:1.18.42")
+    // HikariCP connection pool
+    implementation("com.zaxxer:HikariCP:5.0.1")
 
 
 }
@@ -50,6 +52,14 @@ java {
 application {
     // Define the main class for the application.
     mainClass = "ingsoftware.App"
+}
+
+// Task to run database connection checker
+tasks.register<JavaExec>("runDbCheck") {
+    group = "application"
+    description = "Run the database connection check (ingsoftware.DbCheck)"
+    mainClass.set("ingsoftware.DbCheck")
+    classpath = sourceSets["main"].runtimeClasspath
 }
 
 tasks.named<Test>("test") {
